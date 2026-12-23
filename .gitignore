@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.pw-firefox-profile/
+.env
+.punch-state.json
+.punch-state.json.tmp
+logs/
