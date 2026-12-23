@@ -191,6 +191,40 @@ npm run status   # mostra o estado local de hoje
 `npm run status` e `npm start` precisam que o projeto tenha sido compilado com
 `npm run build`.
 
+## Dashboard estático
+
+Para carregar o estado automaticamente, inicie o servidor local:
+
+```bash
+npm run dashboard
+```
+
+Abra `http://127.0.0.1:4173` no navegador. O painel lê
+`.punch-state.json` ao abrir, relê o arquivo a cada 30 segundos e quando a aba
+volta ao foco. Também oferece **Atualizar do agendador** para leitura imediata.
+O servidor só escuta em `127.0.0.1` e expõe apenas o dashboard e a rota local
+de leitura do estado; não serve `.env` nem outros arquivos do projeto. Encerre
+com `Ctrl+C`.
+
+Nas células sem marcação, o painel mostra o horário previsto. Se o horário já
+passou, indica que está vencido e que o agendador tentará registrar assim que
+estiver ativo. A previsão da saída considera as horas efetivamente trabalhadas
+e as marcações já registradas.
+
+Se a porta padrão estiver ocupada, escolha outra porta antes de iniciar:
+
+```powershell
+$env:DASHBOARD_PORT = "4174"
+npm run dashboard
+```
+
+No Linux/macOS, use `DASHBOARD_PORT=4174 npm run dashboard` e abra
+`http://127.0.0.1:4174`.
+
+Também é possível abrir [dashboard.html](./dashboard.html) diretamente e
+selecionar o JSON manualmente. Navegadores bloqueiam o acesso automático a
+arquivos locais quando uma página é aberta com `file://`.
+
 ## Estado, logs e ajustes
 
 - `.punch-state.json`: estado local das marcações. É atualizado após o clique

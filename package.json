@@ -7,6 +7,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/scheduler.js",
     "status": "node dist/scheduler.js --status",
+    "dashboard": "node dashboard-server.js",
     "dev": "tsx src/scheduler.ts",
     "test": "npm run build && node --test dist/scheduler.test.js",
     "install:firefox": "playwright install firefox"

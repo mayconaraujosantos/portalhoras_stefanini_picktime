@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102a43">
+    <title>Painel de apontamentos</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #172b4d;
+        --muted: #62758a;
+        --line: #dce5ed;
+        --paper: #ffffff;
+        --canvas: #f3f7fa;
+        --navy: #102a43;
+        --blue: #176b87;
+        --teal: #168a83;
+        --green: #18794e;
+        --green-bg: #e8f6ef;
+        --amber: #996515;
+        --amber-bg: #fff4d6;
+        --red: #b42318;
+        --red-bg: #fff0ee;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        background:
+          radial-gradient(ellipse at 82% 0, rgb(44 140 151 / 13%), transparent 34rem),
+          var(--canvas);
+        color: var(--ink);
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button,
+      select,
+      input[type="date"],
+      input[type="week"] {
+        min-height: 42px;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      label:has(input:focus-visible) {
+        outline: 3px solid rgb(23 107 135 / 30%);
+        outline-offset: 2px;
+      }
+
+      .topbar {
+        background: var(--navy);
+        color: #fff;
+      }
+
+      .topbar-inner,
+      main {
+        width: min(1180px, calc(100% - 40px));
+        margin-inline: auto;
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 72px;
+        gap: 20px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 1px solid rgb(255 255 255 / 28%);
+        border-radius: 11px;
+        color: #9ce4d9;
+        font-size: 19px;
+      }
+
+      .local-indicator {
+        color: #c7d9e7;
+        font-size: 12px;
+      }
+
+      main {
+        padding-block: 34px 60px;
+      }
+
+      .intro {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--teal);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        color: var(--navy);
+        font-size: clamp(26px, 4vw, 36px);
+        letter-spacing: -0.035em;
+        line-height: 1.15;
+      }
+
+      .intro-copy {
+        max-width: 680px;
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .upload-card,
+      .panel,
+      .stat-card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--paper);
+        box-shadow: 0 8px 28px rgb(16 42 67 / 4%);
+      }
+
+      .upload-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 20px;
+        padding: 20px 22px;
+      }
+
+      .upload-copy {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+      }
+
+      .upload-icon {
+        display: grid;
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 12px;
+        background: #e8f4f5;
+        color: var(--blue);
+        font-size: 20px;
+      }
+
+      .upload-copy h2,
+      .panel-heading h2 {
+        margin: 0;
+        color: var(--navy);
+        font-size: 15px;
+      }
+
+      .upload-copy p {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .file-label,
+      .refresh-button,
+      .reset-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 16px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition:
+          background 140ms ease,
+          border-color 140ms ease,
+          transform 140ms ease;
+      }
+
+      .file-label {
+        background: var(--blue);
+        color: white;
+      }
+
+      .file-label:hover,
+      .refresh-button:hover {
+        background: #12566d;
+        transform: translateY(-1px);
+      }
+
+      .upload-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .refresh-button {
+        background: var(--blue);
+        color: white;
+      }
+
+      .file-label.secondary {
+        border-color: var(--line);
+        background: #fff;
+        color: var(--ink);
+      }
+
+      .file-label.secondary:hover {
+        border-color: #9fb3c5;
+        background: #f7fafc;
+      }
+
+      .file-label input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      .file-name {
+        display: block;
+        margin-top: 5px;
+        color: var(--teal);
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .message {
+        display: none;
+        margin: -4px 0 18px;
+        padding: 12px 14px;
+        border: 1px solid #f1c7c3;
+        border-radius: 10px;
+        background: var(--red-bg);
+        color: var(--red);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .message.visible {
+        display: block;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .stat-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 110px;
+        padding: 18px 19px;
+      }
+
+      .stat-card::after {
+        position: absolute;
+        right: -14px;
+        bottom: -30px;
+        width: 86px;
+        height: 86px;
+        border-radius: 50%;
+        background: rgb(22 138 131 / 7%);
+        content: "";
+      }
+
+      .stat-label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .stat-value {
+        display: block;
+        margin-top: 8px;
+        color: var(--navy);
+        font-size: 27px;
+        font-weight: 750;
+        letter-spacing: -0.04em;
+      }
+
+      .panel {
+        overflow: hidden;
+      }
+
+      .panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 22px 16px;
+      }
+
+      .result-count {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .filters {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr 1fr 1fr 1fr auto;
+        align-items: end;
+        gap: 12px;
+        padding: 0 22px 19px;
+      }
+
+      .filter {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .filter span {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .filter input,
+      .filter select {
+        width: 100%;
+        min-width: 0;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 12px;
+      }
+
+      .reset-button {
+        border-color: var(--line);
+        background: #fff;
+        color: var(--ink);
+      }
+
+      .reset-button:hover {
+        border-color: #9fb3c5;
+        background: #f7fafc;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border-top: 1px solid var(--line);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      thead {
+        background: #f7fafc;
+      }
+
+      th {
+        padding: 12px 14px;
+        color: #52677d;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 14px;
+        border-top: 1px solid #edf1f5;
+        color: var(--ink);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      tbody tr:hover {
+        background: #fbfdfe;
+      }
+
+      .date-cell {
+        font-weight: 750;
+      }
+
+      .weekday {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 500;
+        text-transform: capitalize;
+      }
+
+      .punch-time {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .punch-origin {
+        display: block;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .empty-time {
+        color: #9aabba;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 750;
+      }
+
+      .badge.complete {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+
+      .badge.pending {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+
+      .badge.review {
+        background: var(--red-bg);
+        color: var(--red);
+      }
+
+      .empty-state {
+        display: none;
+        padding: 48px 20px 52px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .empty-state.visible {
+        display: block;
+      }
+
+      .empty-state strong {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--navy);
+        font-size: 14px;
+      }
+
+      .privacy-note {
+        margin: 16px 2px 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.55;
+      }
+
+      @media (max-width: 900px) {
+        .filters {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .reset-button {
+          grid-column: span 3;
+        }
+      }
+
+      @media (max-width: 620px) {
+        .topbar-inner,
+        main {
+          width: min(100% - 28px, 1180px);
+        }
+
+        .topbar-inner {
+          min-height: 62px;
+        }
+
+        .local-indicator {
+          max-width: 125px;
+          text-align: right;
+        }
+
+        main {
+          padding-top: 25px;
+        }
+
+        .intro {
+          display: block;
+        }
+
+        .upload-card {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 16px;
+          padding: 17px;
+        }
+
+        .file-label {
+          width: 100%;
+        }
+
+        .upload-actions {
+          width: 100%;
+          flex-direction: column;
+        }
+
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+
+        .stat-card {
+          min-height: 94px;
+          padding: 14px;
+        }
+
+        .stat-value {
+          font-size: 24px;
+        }
+
+        .panel-heading {
+          align-items: flex-start;
+          flex-direction: column;
+          padding: 17px 16px 14px;
+        }
+
+        .filters {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          padding-inline: 16px;
+        }
+
+        .reset-button {
+          grid-column: span 2;
+        }
+
+        th,
+        td {
+          padding-inline: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span>Portal de horas <span aria-hidden="true">/</span> Painel</span>
+        </div>
+        <span class="local-indicator">Visualização local · America/Sao_Paulo</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Acompanhamento de jornada</p>
+          <h1 id="page-title">Apontamentos</h1>
+          <p class="intro-copy">
+            Consulte as marcações carregadas automaticamente do estado local e
+            filtre por semana, intervalo de datas ou situação.
+          </p>
+        </div>
+      </section>
+
+      <section class="upload-card" aria-label="Carregar arquivo de apontamentos">
+        <div class="upload-copy">
+          <div class="upload-icon" aria-hidden="true">↥</div>
+          <div>
+            <h2>Estado do agendador</h2>
+            <p>
+              O painel carrega <code>.punch-state.json</code> automaticamente
+              quando aberto pelo servidor local.
+            </p>
+            <span class="file-name" id="file-name" aria-live="polite">
+              Aguardando leitura do arquivo local
+            </span>
+          </div>
+        </div>
+        <div class="upload-actions">
+          <button class="refresh-button" id="refresh-state" type="button">
+            Atualizar do agendador
+          </button>
+          <label class="file-label secondary">
+            Abrir arquivo manualmente
+            <input id="state-file" type="file" accept=".json,application/json">
+          </label>
+        </div>
+      </section>
+
+      <p class="message" id="message" role="alert"></p>
+
+      <section class="stats" aria-label="Resumo do período">
+        <article class="stat-card">
+          <span class="stat-label">Dias no período</span>
+          <strong class="stat-value" id="stat-days">—</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Dias completos</span>
+          <strong class="stat-value" id="stat-complete">—</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Marcações pendentes</span>
+          <strong class="stat-value" id="stat-pending">—</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Registros para revisar</span>
+          <strong class="stat-value" id="stat-invalid">—</strong>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="table-title">
+        <div class="panel-heading">
+          <h2 id="table-title">Histórico diário</h2>
+          <span class="result-count" id="result-count">Carregue um arquivo para começar</span>
+        </div>
+
+        <div class="filters" aria-label="Filtros">
+          <label class="filter">
+            <span>Período rápido</span>
+            <select id="range-preset">
+              <option value="all">Todas as datas</option>
+              <option value="today">Hoje</option>
+              <option value="this-week">Esta semana</option>
+              <option value="last-week">Semana passada</option>
+              <option value="last-7-days">Últimos 7 dias</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </label>
+          <label class="filter">
+            <span>Escolher semana</span>
+            <input id="week-filter" type="week" aria-label="Escolher semana">
+          </label>
+          <label class="filter">
+            <span>De</span>
+            <input id="date-from" type="date" aria-label="Data inicial">
+          </label>
+          <label class="filter">
+            <span>Até</span>
+            <input id="date-to" type="date" aria-label="Data final">
+          </label>
+          <label class="filter">
+            <span>Situação</span>
+            <select id="status-filter">
+              <option value="all">Todas</option>
+              <option value="complete">Completos</option>
+              <option value="pending">Com pendências</option>
+              <option value="review">Para revisar</option>
+            </select>
+          </label>
+          <button class="reset-button" id="reset-filters" type="button">
+            Limpar filtros
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Entrada</th>
+                <th scope="col">Saída almoço</th>
+                <th scope="col">Volta almoço</th>
+                <th scope="col">Saída</th>
+                <th scope="col">Situação</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty-state visible" id="empty-state">
+            <strong id="empty-title">Selecione o arquivo de apontamentos</strong>
+            <span id="empty-copy">
+              Inicie o dashboard local para carregar os apontamentos automaticamente.
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <p class="privacy-note">
+        Horários pendentes mostram a previsão calculada a partir das marcações
+        existentes. “A fazer agora” indica que o horário previsto passou; a
+        tentativa depende de o agendador estar ativo. A previsão da saída
+        considera 8 horas trabalhadas. Os horários usam o fuso de São Paulo; o
+        servidor escuta apenas em localhost e não altera o arquivo original.
+      </p>
+    </main>
+
+    <script>
+      (() => {
+        'use strict';
+
+        const TIME_ZONE = 'America/Sao_Paulo';
+        const DAY_MS = 24 * 60 * 60 * 1000;
+        const WORKDAY_MS = 8 * 60 * 60 * 1000;
+        const SAO_PAULO_OFFSET = '-03:00';
+        const REMINDERS = [
+          { key: '08:00', label: 'Entrada' },
+          { key: '12:00', label: 'Saída almoço' },
+          { key: '13:00', label: 'Volta almoço' },
+          { key: '17:00', label: 'Saída' },
+        ];
+        const timeFormatter = new Intl.DateTimeFormat('pt-BR', {
+          timeZone: TIME_ZONE,
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
+          timeZone: TIME_ZONE,
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+        });
+        const weekdayFormatter = new Intl.DateTimeFormat('pt-BR', {
+          timeZone: TIME_ZONE,
+          weekday: 'long',
+        });
+
+        const fileInput = document.querySelector('#state-file');
+        const fileName = document.querySelector('#file-name');
+        const message = document.querySelector('#message');
+        const refreshButton = document.querySelector('#refresh-state');
+        const rowsElement = document.querySelector('#rows');
+        const emptyState = document.querySelector('#empty-state');
+        const emptyTitle = document.querySelector('#empty-title');
+        const emptyCopy = document.querySelector('#empty-copy');
+        const rangePreset = document.querySelector('#range-preset');
+        const weekFilter = document.querySelector('#week-filter');
+        const dateFrom = document.querySelector('#date-from');
+        const dateTo = document.querySelector('#date-to');
+        const statusFilter = document.querySelector('#status-filter');
+        const resultCount = document.querySelector('#result-count');
+
+        let punchDays = null;
+        let serverLoadInProgress = false;
+
+        function isRecord(value) {
+          return typeof value === 'object' && value !== null && !Array.isArray(value);
+        }
+
+        function isValidDateKey(value) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+            return false;
+          }
+          const date = new Date(`${value}T00:00:00Z`);
+          return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+        }
+
+        function validateState(value) {
+          if (!isRecord(value) || value.version !== 1 || !isRecord(value.days)) {
+            throw new Error('Formato inválido. Selecione um .punch-state.json versão 1.');
+          }
+
+          for (const [date, day] of Object.entries(value.days)) {
+            if (!isValidDateKey(date) || !isRecord(day)) {
+              throw new Error(`O arquivo contém um dia inválido: ${date}.`);
+            }
+            for (const reminder of REMINDERS) {
+              if (day[reminder.key] !== undefined && typeof day[reminder.key] !== 'string') {
+                throw new Error(`O registro de ${date} às ${reminder.key} não é válido.`);
+              }
+            }
+          }
+          return value.days;
+        }
+
+        function parsePunch(date, reminder, value) {
+          if (value === undefined || value === null || value === '') {
+            return { kind: 'missing' };
+          }
+
+          if (value === 'manual-confirmed') {
+            return {
+              kind: 'manual',
+              instant: new Date(`${date}T${reminder.key}:00-03:00`),
+            };
+          }
+
+          const instant = new Date(value);
+          if (Number.isNaN(instant.getTime())) {
+            return { kind: 'invalid' };
+          }
+          return { kind: 'recorded', instant };
+        }
+
+        function atLocalTime(date, time) {
+          return new Date(`${date}T${time}:00${SAO_PAULO_OFFSET}`);
+        }
+
+        function getDueAt(date, reminder, simulatedPunches) {
+          if (reminder.key === '08:00') {
+            return atLocalTime(date, '08:00');
+          }
+          if (reminder.key === '12:00') {
+            return atLocalTime(date, '12:00');
+          }
+          if (reminder.key === '13:00') {
+            return atLocalTime(date, '13:00');
+          }
+
+          const entry = simulatedPunches['08:00'];
+          const lunchOut = simulatedPunches['12:00'];
+          const lunchBack = simulatedPunches['13:00'];
+          if (!entry || !lunchOut || !lunchBack) {
+            return undefined;
+          }
+          const morningWorked = Math.max(0, lunchOut.getTime() - entry.getTime());
+          return new Date(lunchBack.getTime() + WORKDAY_MS - morningWorked);
+        }
+
+        function localDateKey(instant) {
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: TIME_ZONE,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          }).formatToParts(instant);
+          const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+          return `${values.year}-${values.month}-${values.day}`;
+        }
+
+        function formatEstimatedTime(day, instant) {
+          const time = timeFormatter.format(instant);
+          const date = localDateKey(instant);
+          return date === day ? time : `${dateFormatter.format(instant)} ${time}`;
+        }
+
+        function projectMissingPunches(date, day, now) {
+          const simulatedPunches = {};
+          const projections = {};
+          const today = localDateKey(now);
+
+          for (const reminder of REMINDERS) {
+            const punch = parsePunch(date, reminder, day[reminder.key]);
+            if (punch.kind === 'recorded' || punch.kind === 'manual') {
+              simulatedPunches[reminder.key] = punch.instant;
+              continue;
+            }
+
+            if (punch.kind === 'invalid') {
+              simulatedPunches[reminder.key] = atLocalTime(date, reminder.key);
+              continue;
+            }
+
+            const dueAt = getDueAt(date, reminder, simulatedPunches);
+            if (!dueAt) {
+              continue;
+            }
+
+            const overdue = date === today && dueAt.getTime() <= now.getTime();
+            const estimatedAt = overdue ? now : dueAt;
+            projections[reminder.key] = { dueAt, overdue, estimatedAt };
+            simulatedPunches[reminder.key] = estimatedAt;
+          }
+
+          return projections;
+        }
+
+        function makeDate(date) {
+          const [year, month, day] = date.split('-').map(Number);
+          return new Date(Date.UTC(year, month - 1, day, 12));
+        }
+
+        function formatDate(date) {
+          return dateFormatter.format(makeDate(date));
+        }
+
+        function formatWeekday(date) {
+          return weekdayFormatter.format(makeDate(date));
+        }
+
+        function formatPunch(punch) {
+          return timeFormatter.format(punch.instant);
+        }
+
+        function isoDate(date) {
+          return date.toISOString().slice(0, 10);
+        }
+
+        function shiftDate(date, days) {
+          const result = new Date(`${date}T00:00:00Z`);
+          result.setUTCDate(result.getUTCDate() + days);
+          return isoDate(result);
+        }
+
+        function mondayOf(date) {
+          const current = new Date(`${date}T00:00:00Z`);
+          const weekday = (current.getUTCDay() + 6) % 7;
+          current.setUTCDate(current.getUTCDate() - weekday);
+          return isoDate(current);
+        }
+
+        function isoWeekValue(monday) {
+          const thursday = new Date(`${monday}T00:00:00Z`);
+          thursday.setUTCDate(thursday.getUTCDate() + 3);
+          const year = thursday.getUTCFullYear();
+          const jan4 = new Date(Date.UTC(year, 0, 4));
+          const jan4Weekday = (jan4.getUTCDay() + 6) % 7;
+          jan4.setUTCDate(jan4.getUTCDate() - jan4Weekday);
+          const week = 1 + Math.round((thursday.getTime() - jan4.getTime()) / (7 * DAY_MS));
+          return `${year}-W${String(week).padStart(2, '0')}`;
+        }
+
+        function mondayFromIsoWeek(value) {
+          const match = /^(\d{4})-W(\d{2})$/.exec(value);
+          if (!match) {
+            throw new Error('Semana inválida.');
+          }
+          const year = Number(match[1]);
+          const week = Number(match[2]);
+          if (week < 1 || week > 53) {
+            throw new Error('Número de semana inválido.');
+          }
+          const jan4 = new Date(Date.UTC(year, 0, 4));
+          const jan4Weekday = (jan4.getUTCDay() + 6) % 7;
+          jan4.setUTCDate(jan4.getUTCDate() - jan4Weekday + (week - 1) * 7);
+          const monday = isoDate(jan4);
+          if (isoWeekValue(monday) !== value) {
+            throw new Error('Essa semana não existe no ano selecionado.');
+          }
+          return monday;
+        }
+
+        function todayInSaoPaulo() {
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: TIME_ZONE,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          }).formatToParts(new Date());
+          const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+          return `${values.year}-${values.month}-${values.day}`;
+        }
+
+        function setDateRange(start, end) {
+          dateFrom.value = start;
+          dateTo.value = end;
+          weekFilter.value = start ? isoWeekValue(mondayOf(start)) : '';
+        }
+
+        function applyPreset(value) {
+          const today = todayInSaoPaulo();
+          if (value === 'all') {
+            dateFrom.value = '';
+            dateTo.value = '';
+            weekFilter.value = '';
+          } else if (value === 'today') {
+            dateFrom.value = today;
+            dateTo.value = today;
+            weekFilter.value = isoWeekValue(mondayOf(today));
+          } else if (value === 'this-week') {
+            const monday = mondayOf(today);
+            setDateRange(monday, shiftDate(monday, 6));
+          } else if (value === 'last-week') {
+            const monday = shiftDate(mondayOf(today), -7);
+            setDateRange(monday, shiftDate(monday, 6));
+          } else if (value === 'last-7-days') {
+            dateFrom.value = shiftDate(today, -6);
+            dateTo.value = today;
+            weekFilter.value = '';
+          }
+          render();
+        }
+
+        function showMessage(text) {
+          message.textContent = text;
+          message.classList.toggle('visible', Boolean(text));
+        }
+
+        function setEmptyState(title, copy) {
+          emptyTitle.textContent = title;
+          emptyCopy.textContent = copy;
+          emptyState.classList.add('visible');
+        }
+
+        function filteredDays() {
+          const start = dateFrom.value;
+          const end = dateTo.value;
+          const status = statusFilter.value;
+          const now = new Date();
+
+          return Object.entries(punchDays ?? {})
+            .filter(([date]) => (!start || date >= start) && (!end || date <= end))
+            .map(([date, day]) => {
+              const punches = REMINDERS.map((reminder) =>
+                parsePunch(date, reminder, day[reminder.key]),
+              );
+              const invalid = punches.some(({ kind }) => kind === 'invalid');
+              const missing = punches.filter(({ kind }) => kind === 'missing').length;
+              const complete = !invalid && missing === 0;
+              const rowStatus = invalid ? 'review' : complete ? 'complete' : 'pending';
+              return {
+                date,
+                punches,
+                projections: projectMissingPunches(date, day, now),
+                missing,
+                invalid,
+                complete,
+                rowStatus,
+              };
+            })
+            .filter(({ rowStatus }) => status === 'all' || rowStatus === status)
+            .sort((a, b) => b.date.localeCompare(a.date));
+        }
+
+        function addPunchCell(row, punch, projection, date) {
+          const cell = document.createElement('td');
+          if (punch.kind === 'missing') {
+            if (!projection) {
+              const text = document.createElement('span');
+              text.className = 'empty-time';
+              text.textContent = 'Sem previsão';
+              cell.append(text);
+            } else {
+              const time = document.createElement('span');
+              time.className = 'punch-time';
+              time.textContent = projection.overdue
+                ? 'A fazer agora'
+                : formatEstimatedTime(date, projection.estimatedAt);
+              const origin = document.createElement('span');
+              origin.className = 'punch-origin';
+              origin.textContent = projection.overdue
+                ? `Vencido desde ${formatEstimatedTime(date, projection.dueAt)}`
+                : 'Pendente · horário previsto';
+              cell.append(time, origin);
+            }
+          } else if (punch.kind === 'invalid') {
+            const badge = document.createElement('span');
+            badge.className = 'badge review';
+            badge.textContent = 'Inválido';
+            cell.append(badge);
+          } else {
+            const time = document.createElement('span');
+            time.className = 'punch-time';
+            time.textContent = formatPunch(punch);
+            const origin = document.createElement('span');
+            origin.className = 'punch-origin';
+            origin.textContent =
+              punch.kind === 'manual' ? 'Horário previsto · manual' : 'Registro local';
+            cell.append(time, origin);
+          }
+          row.append(cell);
+        }
+
+        function addStatusCell(row, item) {
+          const cell = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = `badge ${item.rowStatus}`;
+          badge.textContent =
+            item.rowStatus === 'complete'
+              ? 'Completo'
+              : item.rowStatus === 'review'
+                ? 'Revisar'
+                : 'Pendente';
+          cell.append(badge);
+          row.append(cell);
+        }
+
+        function render() {
+          rowsElement.replaceChildren();
+          if (!punchDays) {
+            document.querySelector('#stat-days').textContent = '—';
+            document.querySelector('#stat-complete').textContent = '—';
+            document.querySelector('#stat-pending').textContent = '—';
+            document.querySelector('#stat-invalid').textContent = '—';
+            resultCount.textContent = 'Aguardando arquivo de estado';
+            setEmptyState(
+              'Aguardando arquivo de apontamentos',
+              'Use a leitura automática em localhost ou abra um arquivo JSON manualmente.',
+            );
+            return;
+          }
+
+          const days = filteredDays();
+          const allDaysInRange = Object.entries(punchDays).filter(
+            ([date]) =>
+              (!dateFrom.value || date >= dateFrom.value) &&
+              (!dateTo.value || date <= dateTo.value),
+          );
+          const completeDays = allDaysInRange.filter(([date, day]) =>
+            REMINDERS.every(
+              (reminder) =>
+                parsePunch(date, reminder, day[reminder.key]).kind !== 'missing' &&
+                parsePunch(date, reminder, day[reminder.key]).kind !== 'invalid',
+            ),
+          ).length;
+          const pendingPunches = allDaysInRange.reduce(
+            (total, [date, day]) =>
+              total +
+              REMINDERS.filter(
+                (reminder) => parsePunch(date, reminder, day[reminder.key]).kind === 'missing',
+              ).length,
+            0,
+          );
+          const invalidPunches = allDaysInRange.reduce(
+            (total, [date, day]) =>
+              total +
+              REMINDERS.filter(
+                (reminder) => parsePunch(date, reminder, day[reminder.key]).kind === 'invalid',
+              ).length,
+            0,
+          );
+
+          document.querySelector('#stat-days').textContent = String(allDaysInRange.length);
+          document.querySelector('#stat-complete').textContent = String(completeDays);
+          document.querySelector('#stat-pending').textContent = String(pendingPunches);
+          document.querySelector('#stat-invalid').textContent = String(invalidPunches);
+          resultCount.textContent = `${days.length} ${days.length === 1 ? 'dia listado' : 'dias listados'}`;
+
+          if (dateFrom.value && dateTo.value && dateFrom.value > dateTo.value) {
+            showMessage('A data inicial não pode ser posterior à data final.');
+            setEmptyState('Intervalo de datas inválido', 'Ajuste os filtros para consultar os apontamentos.');
+            return;
+          }
+          showMessage('');
+
+          for (const item of days) {
+            const row = document.createElement('tr');
+            const dateCell = document.createElement('td');
+            dateCell.className = 'date-cell';
+            dateCell.textContent = formatDate(item.date);
+            const weekday = document.createElement('span');
+            weekday.className = 'weekday';
+            weekday.textContent = formatWeekday(item.date);
+            dateCell.append(weekday);
+            row.append(dateCell);
+
+            for (const [index, punch] of item.punches.entries()) {
+              const reminder = REMINDERS[index];
+              addPunchCell(row, punch, item.projections[reminder.key], item.date);
+            }
+            addStatusCell(row, item);
+            rowsElement.append(row);
+          }
+
+          if (days.length === 0) {
+            setEmptyState(
+              'Nenhum apontamento neste filtro',
+              'Tente outra semana, intervalo de datas ou situação.',
+            );
+          } else {
+            emptyState.classList.remove('visible');
+          }
+        }
+
+        function isLocalDashboardOrigin() {
+          return (
+            location.protocol === 'http:' &&
+            (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
+          );
+        }
+
+        async function loadFromServer() {
+          if (!isLocalDashboardOrigin() || serverLoadInProgress) {
+            return;
+          }
+          serverLoadInProgress = true;
+          refreshButton.disabled = true;
+          refreshButton.textContent = 'Atualizando...';
+          try {
+            const response = await fetch('/api/punch-state', { cache: 'no-store' });
+            let parsed;
+            try {
+              parsed = await response.json();
+            } catch {
+              throw new Error('O servidor retornou uma resposta que não é JSON válido.');
+            }
+            if (!response.ok) {
+              throw new Error(
+                isRecord(parsed) && typeof parsed.error === 'string'
+                  ? parsed.error
+                  : `Falha ao ler o arquivo (HTTP ${response.status}).`,
+              );
+            }
+
+            punchDays = validateState(parsed);
+            fileName.textContent =
+              `.punch-state.json · atualizado ${timeFormatter.format(new Date())}`;
+            showMessage('');
+            render();
+          } catch (error) {
+            fileName.textContent = 'Não foi possível carregar o arquivo local';
+            showMessage(
+              error instanceof Error
+                ? error.message
+                : 'Não foi possível carregar o arquivo local.',
+            );
+            if (!punchDays) {
+              render();
+            }
+          } finally {
+            serverLoadInProgress = false;
+            refreshButton.disabled = false;
+            refreshButton.textContent = 'Atualizar do agendador';
+          }
+        }
+
+        async function loadFile(file) {
+          if (!file) {
+            return;
+          }
+          try {
+            const parsed = JSON.parse(await file.text());
+            const nextDays = validateState(parsed);
+            punchDays = nextDays;
+            fileName.textContent = file.name;
+            showMessage('');
+            render();
+          } catch (error) {
+            showMessage(
+              error instanceof SyntaxError
+                ? 'Não foi possível ler o JSON. Verifique se o arquivo não está corrompido.'
+                : error instanceof Error
+                  ? error.message
+                  : 'Não foi possível carregar o arquivo.',
+            );
+          }
+        }
+
+        fileInput.addEventListener('change', () => {
+          const [file] = fileInput.files ?? [];
+          void loadFile(file);
+          fileInput.value = '';
+        });
+
+        document.querySelector('.upload-card').addEventListener('dragover', (event) => {
+          event.preventDefault();
+        });
+        document.querySelector('.upload-card').addEventListener('drop', (event) => {
+          event.preventDefault();
+          const [file] = event.dataTransfer?.files ?? [];
+          void loadFile(file);
+        });
+
+        refreshButton.addEventListener('click', () => {
+          if (!isLocalDashboardOrigin()) {
+            showMessage(
+              'Para leitura automática, execute "npm run dashboard" e abra http://127.0.0.1:4173.',
+            );
+            return;
+          }
+          void loadFromServer();
+        });
+
+        rangePreset.addEventListener('change', () => applyPreset(rangePreset.value));
+        weekFilter.addEventListener('change', () => {
+          if (!weekFilter.value) {
+            rangePreset.value = 'custom';
+            render();
+            return;
+          }
+          try {
+            const monday = mondayFromIsoWeek(weekFilter.value);
+            rangePreset.value = 'custom';
+            setDateRange(monday, shiftDate(monday, 6));
+            render();
+          } catch (error) {
+            showMessage(error instanceof Error ? error.message : 'Semana inválida.');
+          }
+        });
+
+        for (const input of [dateFrom, dateTo]) {
+          input.addEventListener('change', () => {
+            rangePreset.value = 'custom';
+            weekFilter.value = '';
+            render();
+          });
+        }
+        statusFilter.addEventListener('change', render);
+        document.querySelector('#reset-filters').addEventListener('click', () => {
+          rangePreset.value = 'all';
+          dateFrom.value = '';
+          dateTo.value = '';
+          weekFilter.value = '';
+          statusFilter.value = 'all';
+          render();
+        });
+
+        render();
+        if (isLocalDashboardOrigin()) {
+          void loadFromServer();
+          window.setInterval(() => void loadFromServer(), 30_000);
+          window.addEventListener('focus', () => void loadFromServer());
+        } else {
+          fileName.textContent = 'Inicie npm run dashboard para carregar automaticamente';
+          showMessage(
+            'A leitura automática exige o servidor local. Execute "npm run dashboard" e abra http://127.0.0.1:4173; ou selecione um arquivo manualmente.',
+          );
+        }
+      })();
+    </script>
+  </body>
+</html>
